@@ -8,7 +8,8 @@ posts and reels, video, Brevo newsletters, German copy, design tokens.
 
 The folder also carries the logos (`assets/logo/`), the design tokens (`assets/tokens.css`), the
 **device library** (`assets/devices/`: every device as real photo and as vector illustration, named
-by article number, indexed in `devices.json`) and a generator that draws the technical wiring plan for EVO HD as an A3 sheet
+by article number, indexed in `devices.json`), copy-ready HTML blocks for Brevo newsletters
+(`assets/email/blocks.md`) and a generator that draws the technical wiring plan for EVO HD as an A3 sheet
 (`scripts/wiring_plan.py`, Python 3, no packages).
 
 ## Install

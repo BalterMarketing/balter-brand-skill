@@ -2,8 +2,8 @@
 name: balter-brand
 description: The complete BALTER brand book (Security division, balter.de, B2B video door intercoms) as one instruction set for AI agents. Use it for ANY work that carries the Balter brand — logo use, colour, typography, the black frame with the rounded window, motion, UI components, charts and dashboards, schemas (customer visualisation and the technical wiring plan, which has its own generator), product images, social posts and reels, video, Brevo newsletters, German copy and wording, design tokens. Trigger on "Balter", "BALTER", "Markenhandbuch", "brand book", "nach dem Brandbook", "im Balter-Stil", or any request to design, write, draw or check material for Balter.
 metadata:
-  version: "2.2"
-  updated: "2026-11-25"
+  version: "2.3"
+  updated: "2026-12-08"
   owner: "Balter GmbH, Design und Marketing"
   source: "BALTER Markenhandbuch 2.0 (the HTML brand book this file ships with)"
   audience: "AI agents: Claude Code, Codex CLI, Cursor, any agent that reads Markdown"
@@ -37,12 +37,12 @@ to use.
 | Product photo, scene, AI image | 10 · Product and image |
 | Instagram, Facebook, LinkedIn, TikTok post, carousel, reel; content plan, rubric, posting rhythm, safe zones | 11 · Social |
 | Video, trade-fair film, lower thirds; cutting a reel, subtitles, DaVinci Resolve workflow | 12 · Video (12a hold rules, 12b pipeline) |
-| Newsletter, e-mail | 13 · E-mail |
+| Newsletter, e-mail; building or editing a Brevo campaign | 13 · E-mail (+ `assets/email/blocks.md`, skill `brevo-email` for the editor) |
 | Any German text, caption, headline, product copy | 14 · Language |
 | CSS variables, design system, new interface | 15 · Tokens |
 
 Files in this skill: `assets/logo/` (all logos, SVG and PNG) · `assets/tokens.css` (design tokens)
-· `assets/devices/` (every device as photo and vector, indexed by article number in `devices.json`) · `scripts/wiring_plan.py` (technical plan generator) · `assets/social/` (safe zones, overlays, caption glossary) · `scripts/captions.py` (brand subtitles) · `scripts/safe_zones.py` (overlays and checks) ·
+· `assets/devices/` (every device as photo and vector, indexed by article number in `devices.json`) · `scripts/wiring_plan.py` (technical plan generator) · `assets/social/` (safe zones, overlays, caption glossary) · `scripts/captions.py` (brand subtitles) · `scripts/safe_zones.py` (overlays and checks) · `assets/email/blocks.md` (newsletter HTML blocks) ·
 `examples/` (a plan spec and its output).
 
 ---
@@ -148,12 +148,12 @@ Files in this skill: `assets/logo/` (all logos, SVG and PNG) · `assets/tokens.c
 - **JetBrains Mono 500 — technical data:** article numbers, dimensions, specs, schema labels, code.
   11–14 px, never running text.
 - Retired: Zen Dots, Canaro, Ginto Nord, Manrope. Do not use them in new work.
-- E-mail: Inter, Helvetica, Arial; a Science Gothic title only as an image with alt text.
+- E-mail: live text; Science Gothic and Inter with the fallback stacks in 13c.
 - Scale (web/UI): Display XL 56–78 · Display 30–54 · H1 Inter 700 30–40 · H2 22–28 · H3 600 16–18 ·
   body 15–18 · small 13–14 · label 11–12 · number Inter 800.
 - Per medium (display / heading / body / smallest): web 30–72 / 22–40 / 15–18 / 11 · social 1080 px
   52–88 / 56–72 / 32–40 / 28 feed, 32 reel · video 1920 px 28 label, 72 title / 64–96 / 36–44 / 26 ·
-  e-mail 600 px image 26–32 / 22–26 / 15–16 / 12 · slides 1920 80 / 56, 40 / 32, 24 / 20.
+  e-mail 600 px, live text: 40 (mobile 24–28) / 24 (22 on black) / 15–16 / 12 · slides 1920 80 / 56, 40 / 32, 24 / 20.
 - Other scripts: all three fonts have Cyrillic. Arabic: titles Noto Kufi Arabic, text IBM Plex Sans
   Arabic (put them in the font stack after the house font); right-to-left layout (`dir="rtl"`) but
   never mirror logo, product photos or article numbers; no capitals and no tracking in Arabic.
@@ -712,18 +712,76 @@ Human decisions: selects, final cut, caption proof, approval to publish. Show th
 
 ## 13 · E-mail (Brevo newsletters)
 
-- 600 px wide, sections alternating white and black. Every row exists twice: desktop (text left,
-  image right) and mobile (image on top, text centred, title 20 instead of 28 px).
-- Fonts Inter, Helvetica, Arial; Science Gothic titles only as images with alt text, else Inter 700.
-- Buttons 48 px, radius 10, black; orange only for the one main action, black text on it.
-- GIFs under 1 MB, 480 px wide, 3–5 s per frame, calm first frame.
-- Subject starts with "Balter", preview text up to 90 characters, send on Tuesdays. Contact
-  sales@balter.de with a prefilled mail per topic.
-- In Brevo **never** overwrite the HTML through the API (it destroys the drag-and-drop editor for
-  good); edit texts in developer mode after saving a template; add rows by duplicating. Never black
-  on black in the header image.
-- Every newsletter is approved by Balter Design und Marketing before sending. Figures after 7 days
-  with the cut-off date.
+A Balter newsletter is a white page of rounded cards: a hero card, a gallery, short sections and exactly one orange
+action. Built in Brevo's drag-and-drop editor; every row exists for desktop and for mobile. Reference build: the GET NORD
+2026 look-back (December 2026). Copy-ready HTML for the hero card, photos, document cards, text and buttons:
+`assets/email/blocks.md`. **How to drive Brevo** (Chrome connector, Entwickler-Modus, change sets, preview checks): the
+`brevo-email` skill in the Balter workspace — load it before touching the editor.
+
+**13a · Anatomy, top to bottom:** "Im Browser ansehen" (Inter 12 px grey, centred) → hero card → two or three sentences:
+occasion and what the mail gives → gallery (one GIF) → content: kicker → title → text or ruled list → documents as cards +
+one black button → contact: black row, sales faces, `sales@balter.de` → social, footer with Balter GmbH, address,
+Impressum, unsubscribe link (the „Im Browser ansehen“ link and the footer come with the copied design). **The orange
+button is the mail's one main action:** in a look-back that is the contact („Projekt anfragen“); in a product mail it is
+the product action (e.g. „EVO HD Touch ansehen“), and the contact button turns white on the black row. When a mail lists
+several products: EVO HD PRO → EVO HD (EVO HD Touch, monitors, accessories belong to EVO HD) → Sonderanfertigung → …
+→ ENTRI last. A product mail drops the parts it has no material for (no gallery without real photos).
+
+**13b · Form at 600 px.** Text edge 20 px on desktop and mobile; photos, cards and text end on it. The one exception is
+the hero card, inset 12 px on mobile so it reads as the widest element. Page background white. Radii: hero card 24
+(mobile 20, inset 20 / 12 px, height 370 / 340); photos, GIFs, cards, portraits 16 (never edge to edge on mobile);
+thumbnails 6; buttons 10. Rows white, contact row black, cards `#F2F2F2`. A row gets a desktop/mobile pair (Brevo "Zeige
+auf" = `showOnDesktopMobile`, desktop copy first) only when the two differ (hero, columns, title breaks); a row that
+works at both widths (rounded photo, document cards, text) stays one row. Anything with corners or columns is one `raw-html` block per breakpoint — a
+Brevo row background cannot take a radius.
+
+**13c · Type.** All text is live HTML — never a title baked into an image. Science Gothic and Inter are added to the
+design's `fonts:` list; stacks `Science Gothic, Arial Black, Arial, sans-serif` and `Inter, Helvetica, Arial, sans-serif`
+(Apple Mail shows the house faces, Gmail/Outlook the fallback — accepted). Hero title Science Gothic 700 caps 40 px
+(mobile: the largest of 28/26/24 that keeps two lines — measure the line widths; force the break with `<br>`), section
+title 24 px on both breakpoints (22 on black), line-height 1.15. Product names keep their spelling in text („EVO HD
+Touch“) and go caps only in the hero title. Kicker Inter 500 12 px
+caps +0.08 em `#666` with an orange dot (the kicker dot is the allowed signal of §3; it does not count against the one
+orange button). Body Inter 16 px / 1.55 for running text, 15 px for
+lists and cards; `#000`; the description under a name in a list `#404040`. Names in lists and cards
+Inter 600–700 15–16 px / 1.3; small text 13 px `#666`. Always put `font-size` and `line-height` on the `<p>`/`<h*>` too:
+Brevo's cell default (Montserrat 24 px, line 1.5) otherwise double-spaces every line. Never Zen Dots, Montserrat, Verdana.
+
+**13d · Colour and photo.** One orange `#FB824B` button per mail, black text on it; every other button black with white
+text (on black: white with black text). Never white on orange. Text on a photo: darken the file where the text sits
+(8 % overall, a ramp from 35 % of the height to 92 % at the bottom) **and** give the cell `bgcolor #000000`, plus a soft
+text shadow. No logo on a photo that already shows the brand (stand, vehicle, packaging): one logo per view.
+
+**13e · Images and GIFs.** The gallery is one animated GIF, never a grid of small photos: 4:3, 840 × 630 (1.5 × the
+560 px display), ≤ 1.5 MB, one palette, wipe transitions (14 × 40 ms), hold 2.4 s; a push/scroll makes it 10 × heavier.
+The first frame must work alone (Outlook desktop shows only it). A frame shows a wall or group, not one device: crop
+edges sit at the edges of the product group. Use the edited photo set first; if its format does not fit, change the
+layout (two portraits side by side, 416 × 630, 8 px gutter, uncropped) — never fall back to raw photos silently. One
+white across all frames (match the 97th-percentile luminance); straighten architecture with a perspective fix. No image
+twice (the gallery does not repeat the hero). Alt text in German, naming the products shown in order. Icons inside
+shapes are images (chevron PNG 64 px shown at 32), never text glyphs.
+
+**13f · Documents and buttons.** Every download is a card: the document's own title page 52 × 72 (radius 6), name Inter
+600 15 px, kind 13 px `#666`, chevron 32 px; fill `#F2F2F2`, radius 16, padding 10/14/10/10, 8 px between cards; the
+whole card links. Buttons: label 15 px on a 20 px line, weight 700, no `&nbsp;` tail; padding 9 top / 15 bottom, then
+measure in the preview until the label sits equally from top and bottom (13/13). Label = verb + object ("Alle Unterlagen
+öffnen", "Projekt anfragen").
+
+**13g · Words.** Subject starts with "Balter", up to 60 characters. Preview text says what the mail gives, up to 90
+characters. "Sie", glossary (section 14), no invented figures. A look-back names the event, not the hall or stand number.
+Contact: `sales@balter.de` as a `mailto:` with a prefilled subject and body per topic.
+
+**13h · Never.** Never overwrite a campaign's HTML through the Brevo API (`htmlContent`) — it destroys the drag-and-drop
+editor for good. Never author whole rows as YAML (empty export); add rows with Brevo's "Duplizieren", then set blocks and
+values in Entwickler-Modus. Never edit someone else's draft; copy it. Never send, schedule or test-send without the
+person's explicit yes; every newsletter is approved by Balter Design und Marketing first. Back up with "Als Template
+speichern" before the first edit.
+
+**13i · Check before handing over.** Mobile at true width (Brevo preview, document 338 px — never a headless screenshot
+under ~500 px); desktop (652 px). Measure, do not eyeball: hero card size, title lines, button label gaps, gallery and card
+widths. Every link opens, every image has alt text, one orange button, no image twice. Only to recipients with consent
+(§ 7 UWG, also B2B); footer with company, address, Impressum, unsubscribe. Figures are read 7 days after sending, with
+the cut-off date.
 
 ## 14 · Language (German copy)
 
@@ -767,7 +825,7 @@ these tokens, never from an old screenshot. Import it, then build:
 
 - [ ] Security only, nothing from Home.
 - [ ] Orange at most once on the surface, text on it black, no orange lines.
-- [ ] Only Science Gothic, Inter, JetBrains Mono; Science Gothic once per surface.
+- [ ] Only Science Gothic, Inter, JetBrains Mono; Science Gothic once per surface (in e-mail: the hero title and one title per section).
 - [ ] Logo one colour, clear space kept, correct variant for the size.
 - [ ] Real device pictures, true size, nothing drawn or generated in place of a product.
 - [ ] Every figure approved or sourced; no partner or supplier names.
